@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PyScript AI - Python Script Generator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #090d16;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 22px 8%;
+            border-bottom: 1px solid #202938;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .status {
+            color: #86efac;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 65px auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 5vw, 45px);
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #60a5fa;
+        }
+
+        .hero p {
+            color: #9ca3af;
+            line-height: 1.7;
+        }
+
+        .generator {
+            background: #111827;
+            border: 1px solid #273449;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 145px;
+            background: #090d16;
+            border: 1px solid #344155;
+            border-radius: 9px;
+            color: white;
+            padding: 16px;
+            resize: vertical;
+            font-size: 15px;
+            outline: none;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            border-color: #60a5fa;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 15px 0 22px;
+        }
+
+        .example {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .example:hover {
+            background: #293a53;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .generate-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            color: #93c5fd;
+        }
+
+        .spinner {
+            width: 25px;
+            height: 25px;
+            border: 3px solid #334155;
+            border-top-color: #60a5fa;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            display: none;
+            background: #351b22;
+            border: 1px solid #7f293b;
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-heading h2 {
+            font-size: 19px;
+        }
+
+        .copy-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #050914;
+            border: 1px solid #263449;
+            border-radius: 9px;
+            padding: 18px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #bfdbfe;
+            line-height: 1.6;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px 15px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin-top: 35px;
+            }
+
+            .generator {
+                padding: 16px;
+            }
+
+            header {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PyScript<span> AI</span></div>
+    <div class="status">● Python-only agent</div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>Generate Python Scripts <span>with AI</span></h1>
+        <p>
+            Describe what you want to build.
+            Let the AI generate Python code, validate it,
+            and show you the execution result.
+        </p>
+    </section>
+
+    <section class="generator">
+
+        <label for="task">What Python script do you want?</label>
+
+        <textarea
+            id="task"
+            placeholder="Example: Create a Python program that checks whether a number is prime..."
+        ></textarea>
+
+        <div class="examples">
+            <button class="example"
+                onclick="setExample('Create a Python program to check prime numbers.')">
+                Prime Number
+            </button>
+
+            <button class="example"
+                onclick="setExample('Create a Python calculator using functions.')">
+                Calculator
+            </button>
+
+            <button class="example"
+                onclick="setExample('Create a Python script that reads a text file and counts its words.')">
+                Word Counter
+            </button>
+
+            <button class="example"
+                onclick="setExample('Create a Python program to sort a list of numbers.')">
+                Sorting
+            </button>
+        </div>
+
+        <button
+            class="generate-btn"
+            id="generateBtn"
+            onclick="generateScript()">
+            Generate Python Script
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating and validating your Python script...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <section class="results" id="results">
+
+            <div class="result-heading">
+                <h2>Python Script</h2>
+                <button class="copy-btn" onclick="copyCode()">
+                    Copy Code
+                </button>
+            </div>
+
+            <pre><code id="codeOutput"></code></pre>
+
+            <div class="result-heading">
+                <h2>Execution Output</h2>
+            </div>
+
+            <pre id="executionOutput"></pre>
+
+        </section>
+
+    </section>
+
+</main>
+
+<footer>
+    PyScript AI · Python Script Generator
+</footer>
+
+
+<script>
+
+    function setExample(value) {
+        document.getElementById("task").value = value;
+    }
+
+
+    async function generateScript() {
+
+        const task = document.getElementById("task").value.trim();
+
+        const button = document.getElementById("generateBtn");
+        const loading = document.getElementById("loading");
+        const errorBox = document.getElementById("error");
+        const results = document.getElementById("results");
+
+        errorBox.style.display = "none";
+        results.style.display = "none";
+
+        if (!task) {
+            showError("Please describe the Python script you want.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Generating...";
+        loading.style.display = "block";
+
+        try {
+
+            const response = await fetch("/generate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ task: task })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Something went wrong.");
+            }
+
+            displayResult(data.result);
+
+        } catch (error) {
+
+            showError(error.message);
+
+        } finally {
+
+            loading.style.display = "none";
+            button.disabled = false;
+            button.textContent = "Generate Python Script";
+
+        }
+    }
+
+
+    function displayResult(result) {
+
+        const codeMatch = result.match(
+            /### Python Script\s*```python\s*([\s\S]*?)```/i
+        );
+
+        const outputMatch = result.match(
+            /### Output\s*```text\s*([\s\S]*?)```/i
+        );
+
+        if (!codeMatch || !outputMatch) {
+            showError(result || "The agent did not return a valid script.");
+            return;
+        }
+
+        document.getElementById("codeOutput").textContent =
+            codeMatch[1].trim();
+
+        document.getElementById("executionOutput").textContent =
+            outputMatch[1].trim() || "(No output was printed.)";
+
+        document.getElementById("results").style.display = "block";
+    }
+
+
+    function showError(message) {
+
+        const errorBox = document.getElementById("error");
+
+        errorBox.textContent = message;
+        errorBox.style.display = "block";
+    }
+
+
+    async function copyCode() {
+
+        const code = document.getElementById("codeOutput").textContent;
+
+        try {
+            await navigator.clipboard.writeText(code);
+
+            const button = document.querySelector(".copy-btn");
+            button.textContent = "Copied!";
+
+            setTimeout(() => {
+                button.textContent = "Copy Code";
+            }, 1500);
+
+        } catch {
+            showError("Unable to copy code. Please select and copy it manually.");
+        }
+    }
+
+</script>
+
+</body>
+</html>
